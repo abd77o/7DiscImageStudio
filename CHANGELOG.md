@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Docs
+- `docs/TROUBLESHOOTING.md` now decodes every status-bar message into "what is in the drive" and "what to do",
+  including the trap where a finalised DVD-R reports itself as `DVD-ROM`.
+
 ### Planned
 - Real-hardware validation matrix and a bug-report template for burn results
 - Automatic calibration (read the ladder back instead of choosing bands by eye)
