@@ -12,6 +12,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Automatic calibration (read the ladder back instead of choosing bands by eye)
 - Radial/tangential pre-compensation for CIRC smearing
 
+## [0.2.1] — 2026-11-28
+
+### Fixed
+- **The media check now says what the drive actually sees.** Instead of a bare `media is not CD-R/CD-RW (profile 0x0010)`
+  the status bar reads `media is DVD-ROM (0x0010): need a blank CD-R/RW`, and `mediaProfileName()` covers the common
+  CD, DVD, DVD±R/RW, HD DVD and Blu-ray profiles. Rejecting a pressed DVD or a pressed CD-ROM is correct behaviour —
+  raw DAO writing needs recordable CD media — but the message no longer leaves you guessing which disc is in the drive.
+- **High-speed CD-RW (profile `0x0023`) is accepted.** It is CD-RW media and was previously rejected as "not a
+  CD-R/CD-RW".
+- `test_burn_logic` now checks the profile table and the accepted/rejected set, so the media gate cannot regress silently.
+
 ## [0.2.0] — 2026-11-28
 
 The interface release. The burn path is unchanged; what surrounds it is new.

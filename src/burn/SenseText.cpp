@@ -22,6 +22,16 @@ const Asc kAsc[] = {
     {0x73,0x00,"CD control error"}, {0x73,0x02,"power calibration area is full"},
     {0x73,0x03,"power calibration area error"}, {0x73,0x06,"RMA/PMA is almost full"},
 };
+struct Profile { uint16_t id; const char* name; };
+const Profile kProfiles[] = {
+    {0x0008, "CD-ROM"}, {0x0009, "CD-R"}, {0x000A, "CD-RW"}, {0x0010, "DVD-ROM"},
+    {0x0011, "DVD-R"}, {0x0012, "DVD-RAM"}, {0x0013, "DVD-RW"}, {0x0014, "DVD-RW"},
+    {0x0015, "DVD-R DL"}, {0x0016, "DVD-R DL"}, {0x0017, "DVD-RW DL"},
+    {0x001A, "DVD+RW"}, {0x001B, "DVD+R"}, {0x001C, "DVD+R DL"},
+    {0x0020, "DDCD-ROM"}, {0x0021, "DDCD-R"}, {0x0022, "DDCD-RW"}, {0x0023, "CD-RW (high speed)"},
+    {0x002B, "DVD+RW DL"}, {0x0040, "HD DVD-ROM"}, {0x0041, "HD DVD-R"}, {0x0043, "HD DVD-RW"},
+    {0x0050, "BD-ROM"}, {0x0051, "BD-R"}, {0x0052, "BD-RE"},
+};
 const char* kKey[16] = { "No sense", "Recovered error", "Not ready", "Medium error", "Hardware error", "Illegal request",
                          "Unit attention", "Data protect", "Blank check", "Vendor specific", "Copy aborted",
                          "Aborted command", "Equal", "Volume overflow", "Miscompare", "Reserved" };
@@ -35,6 +45,16 @@ std::string senseDescription(uint8_t key, uint8_t asc, uint8_t ascq) {
     if (key == 0 && asc == 0 && ascq == 0) return "no sense data (the command was rejected or timed out)";
     std::snprintf(buf, sizeof buf, "%s: %s (%02X/%02X/%02X)", kKey[key & 15], detail ? detail : "unknown code", key, asc, ascq);
     return buf;
+}
+
+const char* mediaProfileName(uint16_t profile) {
+    for (size_t i = 0; i < sizeof kProfiles / sizeof kProfiles[0]; ++i)
+        if (kProfiles[i].id == profile) return kProfiles[i].name;
+    return 0;
+}
+
+bool isCdRecordableProfile(uint16_t profile) {
+    return profile == 0x0009 || profile == 0x000A || profile == 0x0023;
 }
 
 const char* mmcOpcodeName(uint8_t op) {

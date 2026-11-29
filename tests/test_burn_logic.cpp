@@ -3,6 +3,7 @@
 #include "../src/burn/RawDaoWriter.h"
 #include "../src/burn/Scrambler.h"
 #include "../src/burn/SectorComposer.h"
+#include "../src/burn/SenseText.h"
 #include "../src/calib/CalibrationSource.h"
 #include "MockDevice.h"
 #include <cstdio>
@@ -146,6 +147,17 @@ static void testBurnChunkClamp() {
     CHECK(r.ok && dev.contiguous && dev.writes == (750 + 12) / 13);   // 13 sectors per 32 KiB
 }
 
+static void testProfiles() {
+    std::printf("[media profiles]\n");
+    CHECK(isCdRecordableProfile(0x0009));            // CD-R
+    CHECK(isCdRecordableProfile(0x000A));            // CD-RW
+    CHECK(!isCdRecordableProfile(0x0010));           // DVD-ROM must be refused
+    CHECK(!isCdRecordableProfile(0x0008));           // pressed CD-ROM too
+    CHECK(std::strcmp(mediaProfileName(0x0010), "DVD-ROM") == 0);
+    CHECK(std::strcmp(mediaProfileName(0x0009), "CD-R") == 0);
+    CHECK(mediaProfileName(0x0F0F) == 0);            // unknown stays unknown
+}
+
 static void testBurnFailure() {
     std::printf("[burn: too short]\n");
     MockDevice dev;
@@ -161,6 +173,7 @@ static void testBurnFailure() {
 int main() {
     testScrambler(); testComposer(); testCommands();
     testMonitor2(); testCalibration();
+    testProfiles();
     testBurnHealthy(); testBurnStarved(); testBurnChunkClamp(); testBurnFailure();
     std::printf(g_fail ? "\n%d FAILURES\n" : "\nALL TESTS PASSED\n", g_fail);
     return g_fail ? 1 : 0;

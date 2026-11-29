@@ -76,8 +76,12 @@ BurnResult RawDaoWriter::burn(SectorSource& src, const BurnOptions& opt, Progres
     uint8_t cfg[8] = {0};
     if (run(mmc::getConfiguration(), kDataIn, cfg, sizeof cfg, 10, "GET CONFIGURATION", res, false)) {
         uint16_t profile = mmc::be16(cfg + 6);
-        if (profile != 0x0009 && profile != 0x000A) {
-            char b[80]; std::snprintf(b, sizeof b, "media is not CD-R/CD-RW (profile 0x%04X)", profile);
+        if (!isCdRecordableProfile(profile)) {
+            // Say what the drive actually sees: "media is DVD-ROM (0x0010): need a blank CD-R/RW"
+            const char* name = mediaProfileName(profile);
+            char b[112];
+            if (name) std::snprintf(b, sizeof b, "media is %s (0x%04X): need a blank CD-R/RW", name, profile);
+            else      std::snprintf(b, sizeof b, "media is not CD-R/CD-RW (profile 0x%04X)", profile);
             res.error = b; return res;
         }
     }

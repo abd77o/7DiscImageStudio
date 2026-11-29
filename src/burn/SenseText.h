@@ -9,4 +9,10 @@ namespace dis {
 std::string senseDescription(uint8_t key, uint8_t asc, uint8_t ascq);
 const char* mmcOpcodeName(uint8_t opcode);
 
+// MMC "current profile" (from GET CONFIGURATION) as a name: 0x0009 -> "CD-R", 0x0010 -> "DVD-ROM".
+const char* mediaProfileName(uint16_t profile);
+
+// True for the profiles this writer can burn: CD-R, CD-RW and high-speed CD-RW.
+bool isCdRecordableProfile(uint16_t profile);
+
 } // namespace dis
